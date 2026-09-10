@@ -1,0 +1,78 @@
+# Chuck Chock — Proprietary Software License
+
+**Copyright © 2026 Shared Israel Ordaz Santillan. All rights reserved.**
+
+Chuck Chock, including its source code, object code, architecture, algorithms, database structure, APIs, documentation, graphical interfaces, designs, assets and related software components, is proprietary software developed and owned by **Shared Israel Ordaz Santillan**.
+
+## 1. Ownership
+
+All intellectual property rights relating to Chuck Chock remain the exclusive property of **Shared Israel Ordaz Santillan**, unless expressly transferred through a separate written agreement signed by the copyright owner.
+
+The payment for development, implementation, customization or maintenance of Chuck Chock does not, by itself, constitute a transfer of ownership of the software or its intellectual property rights.
+
+## 2. Limited License
+
+Subject to the terms of any applicable written agreement, the authorized client may use Chuck Chock solely for its intended business purposes.
+
+This license does not transfer ownership of the software.
+
+No rights are granted beyond those expressly stated in a written agreement.
+
+## 3. Restrictions
+
+Without prior written authorization from **Shared Israel Ordaz Santillan**, the client or any third party may not:
+
+* Copy or reproduce the source code or substantial portions of the software.
+* Sell, sublicense, lease, rent or redistribute the software.
+* Publish or make the source code publicly available.
+* Modify, reverse engineer, decompile or disassemble the software, except where such restriction is prohibited by applicable law.
+* Create competing software substantially based on Chuck Chock's source code, architecture or proprietary implementation.
+* Remove copyright notices, authorship notices or other proprietary notices.
+* Claim authorship or ownership of Chuck Chock or its original source code.
+* Grant access to the source code to unauthorized third parties.
+* Use the software or source code to create derivative products without prior written authorization.
+
+## 4. Authorship and Attribution
+
+**Shared Israel Ordaz Santillan** is the original author and developer of Chuck Chock.
+
+Any authorized distribution or use of the software must preserve applicable copyright and authorship notices.
+
+The client may identify itself as the operator, customer or authorized user of Chuck Chock, but such identification does not constitute authorship or ownership of the software.
+
+## 5. Client-Specific Work
+
+Custom features, integrations, configurations or modifications developed specifically for a client remain subject to the terms of the applicable development agreement.
+
+Unless a separate written agreement expressly provides otherwise, the underlying software, source code, architecture, frameworks, reusable components, libraries, development tools, know-how and general-purpose components remain the property of **Shared Israel Ordaz Santillan**.
+
+## 6. Third-Party Components
+
+Chuck Chock may contain or depend upon third-party libraries, frameworks, APIs or other software components.
+
+Those components remain subject to their respective licenses. Nothing in this license overrides the rights granted by applicable third-party licenses.
+
+## 7. No Warranty
+
+Chuck Chock is provided subject to the terms established in the applicable development or service agreement.
+
+To the maximum extent permitted by applicable law, **Shared Israel Ordaz Santillan** makes no warranties regarding the software beyond those expressly established in such agreement.
+
+## 8. Termination
+
+Any license granted to use Chuck Chock may be terminated in accordance with the applicable written agreement or upon violation of its terms.
+
+Upon termination, the authorized user must cease any use of the software for which it no longer has a valid license.
+
+## 9. Reservation of Rights
+
+All rights not expressly granted under this license are reserved by **Shared Israel Ordaz Santillan**.
+
+**Chuck Chock is proprietary software.**
+
+---
+
+**Author:** Shared Israel Ordaz Santillan
+**Software:** Chuck Chock
+**Copyright:** © 2026 Shared Israel Ordaz Santillan
+**License:** Proprietary — All Rights Reserved
