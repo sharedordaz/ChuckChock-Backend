@@ -14,7 +14,7 @@ sql
 INSERT INTO admins (id, email, password_hash, rol, activo)
 VALUES (
     uuid_generate_v4(),
-    'admin@tudominio.com',
+    'admin@bashee.net',
     '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
     'superadmin',
     TRUE

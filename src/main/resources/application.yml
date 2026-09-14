@@ -2,9 +2,9 @@ spring:
     application:
         name: backend
     datasource:
-        url: jdbc:postgresql://localhost:5432/chuckchock
-        username: posgres
-        password: posgres
+        url: jdbc:postgresql://localhost:5432/chuck_chock_db
+        username: postgres
+        password: 1819
     jpa:
         hibernate:
             ddl-auto: validate #Just Testing
