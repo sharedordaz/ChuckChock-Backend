@@ -18,7 +18,7 @@ public abstract class AbstractEnumConverter<E extends Enum<E>>
     }
 
     @Override
-    public E convertEntityAttribute(String dbData) {
+    public E convertToEntityAttribute(String dbData) {
         if (dbData == null) {
             return null;
         }
