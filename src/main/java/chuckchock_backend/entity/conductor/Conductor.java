@@ -12,7 +12,7 @@ import java.time.OffsetDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class conductorEntity {
+public class Conductor {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -45,10 +45,16 @@ public class conductorEntity {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
+    @Column(name = "disponible", nullable = false)
+    private Boolean disponible;
+
+    @Column(name = "saldo_pendiente", nullable = false)
+    private Double saldoPendiente;
+
     @PrePersist
     protected void onCreate() {
         createdAt = OffsetDateTime.now();
-        updatedAt = OffSetDateTime.now();   
+        updatedAt = OffsetDateTime.now();   
 
     }
     @PreUpdate
@@ -61,4 +67,5 @@ public class conductorEntity {
     @Column(name = "saldo_pendiente", nullable = false)
     private Double saldoPendiente;
 
+    }
 }

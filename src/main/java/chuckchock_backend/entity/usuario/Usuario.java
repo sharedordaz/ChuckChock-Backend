@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Setter
 @NoArgsConstructor
-public class UsuarioEntity {
+public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -46,12 +46,12 @@ public class UsuarioEntity {
     @PrePersist
     protected void onCreate() {
         createdAt = OffsetDateTime.now();
-        updatedAt = OffSetDateTime.now();   
-
+        updatedAt = OffsetDateTime.now();
     }
     @PreUpdate
     protected void onUpdate() {
         updatedAt = OffsetDateTime.now();   
 
+    }
 
 }
