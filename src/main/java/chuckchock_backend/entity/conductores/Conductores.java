@@ -1,4 +1,4 @@
-package chuckchock_backend.entity.conductor;
+package chuckchock_backend.entity.conductores;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,11 +8,11 @@ import java.time.OffsetDateTime;
 
 
 @Entity
-@Table(name = "conductor")
+@Table(name = "conductores")
 @Getter
 @Setter
 @NoArgsConstructor
-public class Conductor {
+public class Conductores {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -50,7 +50,7 @@ public class Conductor {
 
     @Column(name = "saldo_pendiente", nullable = false)
     private Double saldoPendiente;
-
+    
     @PrePersist
     protected void onCreate() {
         createdAt = OffsetDateTime.now();
@@ -60,12 +60,5 @@ public class Conductor {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = OffsetDateTime.now();   
-
-    @Column(name = "Disponible", nullable = false)
-    private Boolean disponible;
-
-    @Column(name = "saldo_pendiente", nullable = false)
-    private Double saldoPendiente;
-
     }
 }
