@@ -5,7 +5,7 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 import java.util.UUID;
 import java.time.OffsetDateTime;
-
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "conductores")
@@ -48,8 +48,11 @@ public class Conductores {
     @Column(name = "disponible", nullable = false)
     private Boolean disponible;
 
-    @Column(name = "saldo_pendiente", nullable = false)
-    private Double saldoPendiente;
+    @Column(name = "saldo_pendiente", nullable = false, precision = 10, scale = 2)
+    private BigDecimal saldoPendiente;
+
+    @Column(name = "fecha_limite_liquidacion", nullable = true)
+    private OffsetDateTime fechaLimiteLiquidacion;
     
     @PrePersist
     protected void onCreate() {
