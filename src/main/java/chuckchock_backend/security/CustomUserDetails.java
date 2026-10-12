@@ -1,4 +1,4 @@
-package chuckchock_backend.security.custom_user_details;
+package chuckchock_backend.security;
 
 import java.util.Collection;
 import java.util.List;
@@ -8,37 +8,43 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import chuckchock_backend.entity.usuario.Usuario;
-
 public class CustomUserDetails implements UserDetails {
 
-    private final Usuario usuario;
+    private final UUID id;
+    private final String email;
+    private final String password;
+    private final String role;
+    private final boolean enabled;
 
-    public CustomUserDetails(Usuario usuario) {
-        this.usuario = usuario;
+    public CustomUserDetails(UUID id, String email, String password, String role, boolean enabled) {
+        this.id = id;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+        this.enabled = enabled;
     }
 
     public UUID getId() {
-        return usuario.getId();
+        return id;
     }
 
-    public Usuario getUsuario() {
-        return usuario;
+    public String getRole() {
+        return role;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        return List.of(new SimpleGrantedAuthority(role));
     }
 
     @Override
     public String getPassword() {
-        return usuario.getPasswordHash();
+        return password;
     }
 
     @Override
     public String getUsername() {
-        return usuario.getEmail();
+        return email;
     }
 
     @Override
@@ -48,7 +54,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return !Boolean.TRUE.equals(usuario.getBaneado());
+        return true;
     }
 
     @Override
@@ -58,6 +64,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return !Boolean.TRUE.equals(usuario.getBaneado());
+        return enabled;
     }
 }
