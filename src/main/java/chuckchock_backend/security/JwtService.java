@@ -13,6 +13,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
+//This service provides methods for generating and validating JWT tokens, as well as extracting claims from them.
 @Service
 public class JwtService {
 

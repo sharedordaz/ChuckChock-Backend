@@ -15,6 +15,7 @@ import chuckchock_backend.repository.AdminRepository;
 import chuckchock_backend.repository.ConductorRepository;
 import chuckchock_backend.repository.UsuarioRepository;
 
+//
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
 
@@ -41,6 +42,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                     usuario.getEmail(),
                     usuario.getPasswordHash(),
                     "ROLE_PASAJERO",
+                    !Boolean.TRUE.equals(usuario.getBaneado()),
                     !Boolean.TRUE.equals(usuario.getBaneado())
             );
         }
@@ -53,6 +55,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                     conductor.getEmail(),
                     conductor.getPasswordHash(),
                     "ROLE_CONDUCTOR",
+                    !Boolean.TRUE.equals(conductor.getBaneado()),
                     !Boolean.TRUE.equals(conductor.getBaneado())
             );
         }
@@ -66,6 +69,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                     admin.getEmail(),
                     admin.getPasswordHash(),
                     role,
+                    Boolean.TRUE.equals(admin.getActivo()),
                     Boolean.TRUE.equals(admin.getActivo())
             );
         }

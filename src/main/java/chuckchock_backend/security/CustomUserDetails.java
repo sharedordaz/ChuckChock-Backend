@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
+// This class implements the UserDetails interface to provide user information for Spring Security authentication and authorization.
 public class CustomUserDetails implements UserDetails {
 
     private final UUID id;
@@ -15,13 +15,19 @@ public class CustomUserDetails implements UserDetails {
     private final String password;
     private final String role;
     private final boolean enabled;
+    private final boolean accountNonLocked;
 
-    public CustomUserDetails(UUID id, String email, String password, String role, boolean enabled) {
+    public CustomUserDetails(UUID id, String email, String password, String role, boolean enabled, boolean accountNonLocked) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.role = role;
         this.enabled = enabled;
+        this.accountNonLocked = accountNonLocked;
+    }
+
+    public CustomUserDetails(UUID id, String email, String password, String role, boolean enabled) {
+        this(id, email, password, role, enabled, true);
     }
 
     public UUID getId() {
@@ -54,7 +60,7 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return accountNonLocked;
     }
 
     @Override

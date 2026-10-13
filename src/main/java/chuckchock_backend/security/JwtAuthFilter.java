@@ -14,6 +14,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+// This filter intercepts incoming HTTP requests to validate JWT tokens and set the authentication context accordingly.
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
