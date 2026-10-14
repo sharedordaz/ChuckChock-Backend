@@ -22,7 +22,7 @@ public class ZonaCobertura {
     @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "poligono", columnDefinition = "geography(Polygon, 4326)", nullable = false)
+    @Column(name = "poligono", columnDefinition = "geometry(Polygon, 4326)", nullable = false)
     private Polygon poligono;
 
     @Column(name = "activa", nullable = false)

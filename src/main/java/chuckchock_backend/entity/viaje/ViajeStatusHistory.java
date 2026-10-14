@@ -24,18 +24,15 @@ public class ViajeStatusHistory {
     private UUID viajeId;
 
     @Column(name = "status_anterior")
-    @Enumerated(EnumType.STRING)
     private ViajeStatus statusAnterior;
 
     @Column(name = "status_nuevo", nullable = false)
-    @Enumerated(EnumType.STRING)
     private ViajeStatus statusNuevo;
 
     @Column(name = "actor_id")
     private UUID actorId;
 
     @Column(name = "actor_tipo", nullable = false)
-    @Enumerated(EnumType.STRING)
     private ActorTipo actorTipo;
 
     @Column(name = "created_at", nullable = false)

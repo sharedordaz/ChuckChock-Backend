@@ -24,35 +24,34 @@ public class Viaje {
     @Column(name = "pasajero_id", nullable = false)
     private UUID pasajeroId;
 
-    @Column(name = "conductor_id", nullable = true)
+    @Column(name = "conductor_id")
     private UUID conductorId;
 
-    @Column(name = "vehiculo_id", nullable = true)
+    @Column(name = "vehiculo_id")
     private UUID vehiculoId;
 
-    @Column(name = "zona_id", nullable = true)
+    @Column(name = "zona_id")
     private UUID zonaId;
 
-    @Column(name = "origen", columnDefinition = "geography(Point, 4326)", nullable = false)
+    @Column(name = "origen", columnDefinition = "geometry(Point, 4326)", nullable = false)
     private Point origen;
 
-    @Column(name = "destino", columnDefinition = "geography(Point, 4326)")
+    @Column(name = "destino", columnDefinition = "geometry(Point, 4326)")
     private Point destino;
 
     @Column(name = "status", nullable = false)
-    @Enumerated(EnumType.STRING)
     private ViajeStatus status = ViajeStatus.REQUESTED;
 
-    @Column(name = "costo_total")
+    @Column(name = "costo_total", precision = 10, scale = 2)
     private BigDecimal costoTotal;
 
-    @Column(name = "comision_app")
+    @Column(name = "comision_app", precision = 10, scale = 2)
     private BigDecimal comisionApp;
 
-    @Column(name = "monto_conductor")
+    @Column(name = "monto_conductor", precision = 10, scale = 2)
     private BigDecimal montoConductor;
 
-    @Column(name = "distancia_km")
+    @Column(name = "distancia_km", precision = 10, scale = 2)
     private BigDecimal distanciaKm;
 
     @Column(name = "motivo_cancelacion")
@@ -76,6 +75,8 @@ public class Viaje {
 
     @PrePersist
     protected void onCreate() {
-        if (solicitadoAt == null) solicitadoAt = OffsetDateTime.now();
+        if (solicitadoAt == null) {
+            solicitadoAt = OffsetDateTime.now();
+        }
     }
 }

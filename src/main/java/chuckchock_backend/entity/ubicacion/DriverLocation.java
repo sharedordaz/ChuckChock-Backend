@@ -19,7 +19,7 @@ public class DriverLocation {
     @Column(name = "conductor_id")
     private UUID conductorId;
 
-    @Column(name = "ubicacion", columnDefinition = "geography(Point, 4326)", nullable = false)
+    @Column(name = "ubicacion", columnDefinition = "geometry(Point, 4326)", nullable = false)
     private Point ubicacion;
 
     @Column(name = "heading")
@@ -30,5 +30,7 @@ public class DriverLocation {
 
     @PrePersist
     @PreUpdate
-    void touch() { updatedAt = OffsetDateTime.now(); }
+    void touch() {
+        updatedAt = OffsetDateTime.now();
+    }
 }

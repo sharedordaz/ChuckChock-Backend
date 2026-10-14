@@ -29,12 +29,13 @@ public class DeviceToken {
     private String token;
 
     @Column(name = "plataforma")
-    @Enumerated(EnumType.STRING)
     private PlataformaTipo plataforma;
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
     @PrePersist
-    protected void onCreate() { createdAt = OffsetDateTime.now(); }
+    protected void onCreate() {
+        createdAt = OffsetDateTime.now();
+    }
 }

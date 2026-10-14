@@ -24,14 +24,12 @@ public class DocumentoConductor {
     private UUID conductorId;
 
     @Column(name = "tipo", nullable = false)
-    @Enumerated(EnumType.STRING)
     private DocumentoTipo tipo;
 
     @Column(name = "url", nullable = false)
     private String url;
 
     @Column(name = "status_verificacion", nullable = false)
-    @Enumerated(EnumType.STRING)
     private VerificacionStatus statusVerificacion = VerificacionStatus.PENDIENTE;
 
     @Column(name = "revisado_por")

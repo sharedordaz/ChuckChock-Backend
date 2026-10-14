@@ -17,31 +17,29 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-    private final String jwtSecret;
-    private final long jwtExpiration;
+    private final SecretKey key;
+    private final long expirationMs;
 
     public JwtService(
             @Value("${jwt.secret}") String jwtSecret,
-            @Value("${jwt.expiration}") long jwtExpiration) {
-        this.jwtSecret = jwtSecret;
-        this.jwtExpiration = jwtExpiration;
+            @Value("${jwt.expiration-ms:86400000}") long expirationMs) {
+        this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+        this.expirationMs = expirationMs;
     }
 
     public String generateToken(UUID id, String email, String role) {
-        SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
-
+        Date now = new Date();
         return Jwts.builder()
                 .subject(id.toString())
                 .claim("email", email)
                 .claim("role", role)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expirationMs))
                 .signWith(key)
                 .compact();
     }
 
-    private Claims extractAllClaims(String token) {
-        SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+    public Claims parse(String token) {
         return Jwts.parser()
                 .verifyWith(key)
                 .build()
@@ -51,7 +49,7 @@ public class JwtService {
 
     public UUID extractUserId(String token) {
         try {
-            return UUID.fromString(extractAllClaims(token).getSubject());
+            return UUID.fromString(parse(token).getSubject());
         } catch (Exception e) {
             return null;
         }
@@ -59,7 +57,7 @@ public class JwtService {
 
     public String extractEmail(String token) {
         try {
-            return extractAllClaims(token).get("email", String.class);
+            return parse(token).get("email", String.class);
         } catch (Exception e) {
             return null;
         }
@@ -67,7 +65,7 @@ public class JwtService {
 
     public String extractRole(String token) {
         try {
-            return extractAllClaims(token).get("role", String.class);
+            return parse(token).get("role", String.class);
         } catch (Exception e) {
             return null;
         }
@@ -75,7 +73,7 @@ public class JwtService {
 
     public boolean isTokenValid(String token) {
         try {
-            extractAllClaims(token);
+            parse(token);
             return true;
         } catch (Exception e) {
             return false;

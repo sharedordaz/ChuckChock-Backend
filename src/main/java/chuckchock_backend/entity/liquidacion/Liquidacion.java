@@ -6,9 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import java.math.BigDecimal;
 
 @Entity
 @Table(name = "liquidaciones")
@@ -23,14 +23,13 @@ public class Liquidacion {
     @Column(name = "conductor_id", nullable = false)
     private UUID conductorId;
 
-    @Column(name = "monto", nullable = false)
+    @Column(name = "monto", nullable = false, precision = 10, scale = 2)
     private BigDecimal monto;
 
     @Column(name = "referencia_mp")
     private String referenciaMp;
 
     @Column(name = "status", nullable = false)
-    @Enumerated(EnumType.STRING)
     private LiquidacionStatus status = LiquidacionStatus.PENDIENTE;
 
     @Column(name = "created_at", nullable = false)
