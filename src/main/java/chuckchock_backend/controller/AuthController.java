@@ -1,9 +1,9 @@
 package chuckchock_backend.controller;
 
-import chuckchock_backend.dto.request.LoginRequest;
-import chuckchock_backend.dto.request.RegisterConductorRequest;
-import chuckchock_backend.dto.request.RegisterPasajeroRequest;
-import chuckchock_backend.dto.response.AuthResponse;
+import chuckchock_backend.auth.dto.LoginRequest;
+import chuckchock_backend.auth.dto.RegisterConductorRequest;
+import chuckchock_backend.auth.dto.RegisterPasajeroRequest;
+import chuckchock_backend.auth.dto.AuthResponse;
 import chuckchock_backend.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,5 +1,6 @@
 package chuckchock_backend.service;
 
+import chuckchock_backend.auth.dto.AuthResponse;
 import chuckchock_backend.auth.dto.LoginRequest;
 import chuckchock_backend.auth.dto.RegisterConductorRequest;
 import chuckchock_backend.auth.dto.RegisterPasajeroRequest;
@@ -40,6 +41,13 @@ public class AuthService {
     }
 
     @Transactional
+    public AuthResponse registrarPasajero(RegisterPasajeroRequest request) {
+        Usuario usuario = registerUsuario(request);
+        String token = jwtService.generateToken(usuario.getId(), usuario.getEmail(), "ROLE_PASAJERO");
+        return new AuthResponse(token, usuario.getId(), usuario.getEmail(), usuario.getUsername(), "ROLE_PASAJERO");
+    }
+
+    @Transactional
     public Usuario registerUsuario(RegisterPasajeroRequest request) {
         validarEmailYTelefonoUnicos(request.email(), request.telefono());
 
@@ -51,6 +59,13 @@ public class AuthService {
         usuario.setBaneado(false);
 
         return usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public AuthResponse registrarConductor(RegisterConductorRequest request) {
+        Conductores conductor = registerConductor(request);
+        String token = jwtService.generateToken(conductor.getId(), conductor.getEmail(), "ROLE_CONDUCTOR");
+        return new AuthResponse(token, conductor.getId(), conductor.getEmail(), conductor.getUsername(), "ROLE_CONDUCTOR");
     }
 
     @Transactional
@@ -69,7 +84,7 @@ public class AuthService {
         return conductorRepository.save(conductor);
     }
 
-    public String login(LoginRequest login) {
+    public AuthResponse login(LoginRequest login) {
         String email = login.email();
         String password = login.password();
 
@@ -82,7 +97,8 @@ public class AuthService {
             if (!passwordEncoder.matches(password, usuario.getPasswordHash())) {
                 throw new BadCredentialsException("Credenciales inválidas");
             }
-            return jwtService.generateToken(usuario.getId(), usuario.getEmail(), "ROLE_PASAJERO");
+            String token = jwtService.generateToken(usuario.getId(), usuario.getEmail(), "ROLE_PASAJERO");
+            return new AuthResponse(token, usuario.getId(), usuario.getEmail(), usuario.getUsername(), "ROLE_PASAJERO");
         }
 
         Optional<Conductores> conductorOpt = conductorRepository.findByEmail(email);
@@ -94,7 +110,8 @@ public class AuthService {
             if (!passwordEncoder.matches(password, conductor.getPasswordHash())) {
                 throw new BadCredentialsException("Credenciales inválidas");
             }
-            return jwtService.generateToken(conductor.getId(), conductor.getEmail(), "ROLE_CONDUCTOR");
+            String token = jwtService.generateToken(conductor.getId(), conductor.getEmail(), "ROLE_CONDUCTOR");
+            return new AuthResponse(token, conductor.getId(), conductor.getEmail(), conductor.getUsername(), "ROLE_CONDUCTOR");
         }
 
         Optional<Admin> adminOpt = adminRepository.findByEmail(email);
@@ -106,7 +123,8 @@ public class AuthService {
             if (!passwordEncoder.matches(password, admin.getPasswordHash())) {
                 throw new BadCredentialsException("Credenciales inválidas");
             }
-            return jwtService.generateToken(admin.getId(), admin.getEmail(), "ROLE_ADMIN_" + admin.getRol());
+            String token = jwtService.generateToken(admin.getId(), admin.getEmail(), "ROLE_ADMIN_" + admin.getRol());
+            return new AuthResponse(token, admin.getId(), admin.getEmail(), admin.getEmail(), "ROLE_ADMIN_" + admin.getRol());
         }
 
         throw new BadCredentialsException("Credenciales inválidas");
