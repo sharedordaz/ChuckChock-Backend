@@ -1,4 +1,4 @@
-package chuckchock_backend.config;
+package chuckchock_backend.security;
 
 import java.util.List;
 import org.springframework.context.annotation.Bean;

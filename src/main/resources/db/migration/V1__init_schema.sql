@@ -3,36 +3,16 @@
 -- Motor: PostgreSQL 14+ con extensión PostGIS
 -- ============================================================
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS postgis;
 
--- ============================================================
--- ENUMS
--- ============================================================
-
-CREATE TYPE viaje_status AS ENUM (
-    'requested', 'accepted', 'arrived', 'in_progress',
-    'completed', 'cancelled', 'paid', 'disputed'
-);
-
-CREATE TYPE actor_tipo AS ENUM ('pasajero', 'conductor', 'admin', 'sistema');
-
-CREATE TYPE liquidacion_status AS ENUM ('pendiente', 'confirmado', 'fallido');
-
-CREATE TYPE documento_tipo AS ENUM ('licencia', 'antecedentes', 'seguro', 'tarjeta_circulacion');
-
-CREATE TYPE verificacion_status AS ENUM ('pendiente', 'aprobado', 'rechazado');
-
-CREATE TYPE admin_rol AS ENUM ('soporte', 'finanzas', 'superadmin');
-
-CREATE TYPE plataforma_tipo AS ENUM ('ios', 'android');
+-- (Los enums viven como VARCHAR + CHECK: ver guia, Decisiones de diseño)
 
 -- ============================================================
 -- USUARIOS (PASAJEROS)
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS usuarios (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username        VARCHAR(50) NOT NULL,
     email           VARCHAR(255) NOT NULL UNIQUE,
     telefono        VARCHAR(20) NOT NULL UNIQUE,
@@ -52,7 +32,7 @@ CREATE INDEX idx_usuarios_telefono ON usuarios(telefono);
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS conductores (
-    id                          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id                          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username                    VARCHAR(50) NOT NULL,
     email                       VARCHAR(255) NOT NULL UNIQUE,
     telefono                    VARCHAR(20) NOT NULL UNIQUE,
@@ -76,7 +56,7 @@ CREATE INDEX idx_conductores_disponible ON conductores(disponible) WHERE disponi
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS vehiculos (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     conductor_id    UUID NOT NULL REFERENCES conductores(id) ON DELETE CASCADE,
     placa           VARCHAR(15) NOT NULL UNIQUE,
     marca           VARCHAR(50) NOT NULL,
@@ -95,9 +75,9 @@ CREATE INDEX idx_vehiculos_conductor ON vehiculos(conductor_id);
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS zonas_cobertura (
-    id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     nombre      VARCHAR(100) NOT NULL,
-    poligono    geography(Polygon, 4326) NOT NULL,
+    poligono    geometry(Polygon, 4326) NOT NULL,
     activa      BOOLEAN NOT NULL DEFAULT TRUE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -109,7 +89,7 @@ CREATE INDEX idx_zonas_poligono ON zonas_cobertura USING GIST(poligono);
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS tarifas (
-    id                      UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     zona_id                 UUID NOT NULL REFERENCES zonas_cobertura(id) ON DELETE CASCADE,
     tarifa_base             DECIMAL(10,2) NOT NULL,
     precio_por_km           DECIMAL(10,2) NOT NULL,
@@ -126,14 +106,15 @@ CREATE INDEX idx_tarifas_zona ON tarifas(zona_id);
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS viajes (
-    id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     pasajero_id         UUID NOT NULL REFERENCES usuarios(id),
     conductor_id        UUID REFERENCES conductores(id),
     vehiculo_id         UUID REFERENCES vehiculos(id),
     zona_id             UUID REFERENCES zonas_cobertura(id),
-    origen              geography(Point, 4326) NOT NULL,
-    destino             geography(Point, 4326) NOT NULL,
-    status              viaje_status NOT NULL DEFAULT 'requested',
+    origen              geometry(Point, 4326) NOT NULL,
+    destino             geometry(Point, 4326) NOT NULL,
+    status              VARCHAR(20) NOT NULL DEFAULT 'requested'
+        CHECK (status IN ('requested','accepted','arrived','in_progress','completed','cancelled','paid','disputed')),
     costo_total         DECIMAL(10,2),
     comision_app        DECIMAL(10,2),
     monto_conductor     DECIMAL(10,2),
@@ -142,16 +123,17 @@ CREATE TABLE IF NOT EXISTS viajes (
     solicitado_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     aceptado_at         TIMESTAMPTZ,
     iniciado_at         TIMESTAMPTZ,
-    finalizado_at       TIMESTAMPTZ
+    finalizado_at       TIMESTAMPTZ,
+    version             BIGINT NOT NULL DEFAULT 0
 );
 
 CREATE INDEX idx_viajes_pasajero ON viajes(pasajero_id);
 CREATE INDEX idx_viajes_conductor ON viajes(conductor_id);
 CREATE INDEX idx_viajes_status ON viajes(status);
-CREATE INDEX idx_viajes_origen ON viajes USING GIST(origen);
+CREATE INDEX idx_viajes_origen ON viajes USING GIST((origen::geography));
 
 -- Un pasajero o conductor no debería tener más de un viaje activo a la vez.
--- Se recomienda reforzar esto también a nivel de aplicación (Spring Boot).
+-- También se valida en la aplicación; si la BD lo rechaza, Spring lanza DataIntegrityViolationException (→ 409).
 CREATE UNIQUE INDEX idx_viaje_activo_pasajero
     ON viajes(pasajero_id)
     WHERE status NOT IN ('completed', 'cancelled', 'paid', 'disputed');
@@ -165,12 +147,14 @@ CREATE UNIQUE INDEX idx_viaje_activo_conductor
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS viaje_status_history (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     viaje_id        UUID NOT NULL REFERENCES viajes(id) ON DELETE CASCADE,
-    status_anterior viaje_status,
-    status_nuevo    viaje_status NOT NULL,
+    status_anterior VARCHAR(20)
+        CHECK (status_anterior IN ('requested','accepted','arrived','in_progress','completed','cancelled','paid','disputed')),
+    status_nuevo    VARCHAR(20) NOT NULL
+        CHECK (status_nuevo IN ('requested','accepted','arrived','in_progress','completed','cancelled','paid','disputed')),
     actor_id        UUID,
-    actor_tipo      actor_tipo NOT NULL,
+    actor_tipo      VARCHAR(20) NOT NULL CHECK (actor_tipo IN ('pasajero','conductor','admin','sistema')),
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -181,7 +165,7 @@ CREATE INDEX idx_history_viaje ON viaje_status_history(viaje_id);
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS calificaciones (
-    id                              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id                              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     viaje_id                        UUID NOT NULL UNIQUE REFERENCES viajes(id) ON DELETE CASCADE,
     rating_pasajero_a_conductor     SMALLINT CHECK (rating_pasajero_a_conductor BETWEEN 1 AND 5),
     comentario_pasajero             TEXT,
@@ -195,11 +179,11 @@ CREATE TABLE IF NOT EXISTS calificaciones (
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS liquidaciones (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     conductor_id    UUID NOT NULL REFERENCES conductores(id),
     monto           DECIMAL(10,2) NOT NULL,
     referencia_mp   VARCHAR(255),
-    status          liquidacion_status NOT NULL DEFAULT 'pendiente',
+    status          VARCHAR(20) NOT NULL DEFAULT 'pendiente' CHECK (status IN ('pendiente','confirmado','fallido')),
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     confirmado_at   TIMESTAMPTZ
 );
@@ -212,7 +196,7 @@ CREATE INDEX idx_liquidaciones_status ON liquidaciones(status);
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS metodos_pago_conductor (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     conductor_id    UUID NOT NULL UNIQUE REFERENCES conductores(id) ON DELETE CASCADE,
     mp_account_id   VARCHAR(255) NOT NULL,
     status          VARCHAR(30) NOT NULL DEFAULT 'activo',
@@ -224,11 +208,11 @@ CREATE TABLE IF NOT EXISTS metodos_pago_conductor (
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS documentos_conductor (
-    id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     conductor_id        UUID NOT NULL REFERENCES conductores(id) ON DELETE CASCADE,
-    tipo                documento_tipo NOT NULL,
+    tipo                VARCHAR(30) NOT NULL CHECK (tipo IN ('licencia','antecedentes','seguro','tarjeta_circulacion')),
     url                 TEXT NOT NULL,
-    status_verificacion verificacion_status NOT NULL DEFAULT 'pendiente',
+    status_verificacion VARCHAR(20) NOT NULL DEFAULT 'pendiente' CHECK (status_verificacion IN ('pendiente','aprobado','rechazado')),
     revisado_por        UUID,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -241,22 +225,22 @@ CREATE INDEX idx_documentos_conductor ON documentos_conductor(conductor_id);
 
 CREATE TABLE IF NOT EXISTS driver_locations (
     conductor_id    UUID PRIMARY KEY REFERENCES conductores(id) ON DELETE CASCADE,
-    ubicacion       geography(Point, 4326) NOT NULL,
+    ubicacion       geometry(Point, 4326) NOT NULL,
     heading         SMALLINT,
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_driver_locations_ubicacion ON driver_locations USING GIST(ubicacion);
+CREATE INDEX idx_driver_locations_ubicacion ON driver_locations USING GIST((ubicacion::geography));
 
 -- ============================================================
 -- ADMINS (admin hub)
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS admins (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email           VARCHAR(255) NOT NULL UNIQUE,
     password_hash   VARCHAR(255) NOT NULL,
-    rol             admin_rol NOT NULL DEFAULT 'soporte',
+    rol             VARCHAR(20) NOT NULL DEFAULT 'soporte' CHECK (rol IN ('soporte','finanzas','superadmin')),
     activo          BOOLEAN NOT NULL DEFAULT TRUE,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -266,11 +250,11 @@ CREATE TABLE IF NOT EXISTS admins (
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS device_tokens (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     usuario_id      UUID REFERENCES usuarios(id) ON DELETE CASCADE,
     conductor_id    UUID REFERENCES conductores(id) ON DELETE CASCADE,
     token           TEXT NOT NULL,
-    plataforma      plataforma_tipo NOT NULL,
+    plataforma      VARCHAR(10) NOT NULL CHECK (plataforma IN ('ios','android')),
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT chk_device_owner CHECK (
         (usuario_id IS NOT NULL AND conductor_id IS NULL) OR
@@ -286,7 +270,7 @@ CREATE INDEX idx_device_tokens_conductor ON device_tokens(conductor_id);
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS notificaciones (
-    id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     usuario_id      UUID REFERENCES usuarios(id) ON DELETE CASCADE,
     conductor_id    UUID REFERENCES conductores(id) ON DELETE CASCADE,
     titulo          VARCHAR(150) NOT NULL,
@@ -305,10 +289,10 @@ CREATE INDEX idx_notificaciones_conductor ON notificaciones(conductor_id) WHERE 
 -- ============================================================
 -- EJEMPLO: query de matching (conductores disponibles cerca de un punto)
 -- ============================================================
--- SELECT c.id, c.username, ST_Distance(dl.ubicacion, ST_MakePoint(:lng, :lat)::geography) AS distancia_m
+-- SELECT c.id, c.username, ST_Distance(dl.ubicacion::geography, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) AS distancia_m
 -- FROM conductores c
 -- JOIN driver_locations dl ON dl.conductor_id = c.id
 -- WHERE c.disponible = TRUE AND c.baneado = FALSE
---   AND ST_DWithin(dl.ubicacion, ST_MakePoint(:lng, :lat)::geography, 5000)
+--   AND ST_DWithin(dl.ubicacion::geography, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, 5000)
 -- ORDER BY distancia_m ASC
 -- LIMIT 5;

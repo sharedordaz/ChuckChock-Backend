@@ -2,7 +2,7 @@ spring:
   application:
     name: backend
   datasource:
-    url: jdbc:postgresql://localhost:5432/chuck_chock
+    url: jdbc:postgresql://localhost:5432/chuck_chock_db
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
   jpa:

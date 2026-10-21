@@ -29,7 +29,9 @@ public class Liquidacion {
     @Column(name = "referencia_mp")
     private String referenciaMp;
 
-    @Column(name = "status", nullable = false)
+    //There were problems with the type
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
     private LiquidacionStatus status = LiquidacionStatus.PENDIENTE;
 
     @Column(name = "created_at", nullable = false)
