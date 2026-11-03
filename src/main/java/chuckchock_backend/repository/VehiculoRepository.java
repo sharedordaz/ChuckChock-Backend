@@ -13,4 +13,5 @@ public interface VehiculoRepository extends JpaRepository<Vehiculo, UUID> {
     List<Vehiculo> findByConductorId(UUID conductorId);
     Optional<Vehiculo> findByConductorIdAndActivoTrue(UUID conductorId);
     boolean existsByPlaca(String placa);
+    boolean existsByConductorIdAndActivoTrue(UUID conductorId);
 }

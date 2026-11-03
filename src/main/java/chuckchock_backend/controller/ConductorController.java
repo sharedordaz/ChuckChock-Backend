@@ -1,36 +1,41 @@
 package chuckchock_backend.controller;
 
-import chuckchock_backend.auth.dto.RegisterConductorRequest;
-import chuckchock_backend.service.AuthService;
+import chuckchock_backend.dto.ActualizarPerfilConductorRequest;
+import chuckchock_backend.dto.ConductorPerfilResponse;
+import chuckchock_backend.dto.DisponibleRequest;
+import chuckchock_backend.security.CustomUserDetails; // Ajusta este import a tu clase real
 import chuckchock_backend.service.ConductorService;
-import chuckchock_backend.service.DocumentoService;
-import chuckchock_backend.service.VehiculoService;
-import java.util.UUID;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/conductor")
-@PreAuthorize("hasRole('ROLE_CONDUCTOR')")
+@PreAuthorize("hasRole('ROLE_CONDUCTOR')") // Mantienes tu seguridad
 @RequiredArgsConstructor
 public class ConductorController {
+
     private final ConductorService conductorService;
-    private final DocumentoService documentoService;
-    private final AuthService authService;
-    private final VehiculoService vehiculoService;
 
     @GetMapping("/perfil")
-    public ResponseEntity<RegisterConductorRequest> getPerfil(@RequestParam UUID id) {
-        return ResponseEntity.ok(conductorService.getPerfil(id));
+    public ResponseEntity<ConductorPerfilResponse> perfil(@AuthenticationPrincipal CustomUserDetails user) {
+        return ResponseEntity.ok(conductorService.obtenerPerfil(user.getId()));
     }
 
-    @GetMapping("/perfil/disponible")
-    public ResponseEntity<Boolean> getDisponible(@RequestParam UUID id) {
-        return ResponseEntity.ok(conductorService.getDisponible(id));
+    @PutMapping("/perfil")
+    public ResponseEntity<ConductorPerfilResponse> actualizar(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @Valid @RequestBody ActualizarPerfilConductorRequest req) {
+        return ResponseEntity.ok(conductorService.actualizarPerfil(user.getId(), req));
+    }
+
+    @PatchMapping("/disponible")
+    public ResponseEntity<ConductorPerfilResponse> disponible(
+            @AuthenticationPrincipal CustomUserDetails user,
+            @Valid @RequestBody DisponibleRequest req) {
+        return ResponseEntity.ok(conductorService.cambiarDisponibilidad(user.getId(), req.disponible()));
     }
 }

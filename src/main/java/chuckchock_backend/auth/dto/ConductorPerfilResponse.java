@@ -1,0 +1,23 @@
+package chuckchock_backend.dto;
+
+import chuckchock_backend.entity.conductores.Conductores;
+import java.util.UUID;
+
+public record ConductorPerfilResponse(
+        UUID id,
+        String username,
+        String telefono,
+        String imagenUrl,
+        boolean disponible
+) {
+    // Método de mapeo estático para convertir tu entidad al DTO
+    public static ConductorPerfilResponse from(Conductores c) {
+        return new ConductorPerfilResponse(
+                c.getId(),
+                c.getUsername(),
+                c.getTelefono(),
+                c.getImagenUrl(),
+                c.getDisponible()
+        );
+    }
+}
