@@ -2,6 +2,7 @@
 package chuckchock_backend.config;
 
 import chuckchock_backend.common.enums.VerificacionStatus;
+import java.util.Locale;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;

@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Getter
 public class BusinessException extends RuntimeException {
     private final HttpStatus status;
-    public BusinessException(string message)
+    public BusinessException(String message){
         this(message, HttpStatus.BAD_REQUEST);
-    } 
-    public BusinessException(string message, HttpStatus status) {
+    }
+    public BusinessException(String message, HttpStatus status) {
         super(message);
         this.status = status;
     }  
