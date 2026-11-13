@@ -45,6 +45,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/ws/**").permitAll()
+                        .requestMatchers("/token-demo").permitAll()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN_SOPORTE", "ADMIN_FINANZAS", "ADMIN_SUPERADMIN")
                         .requestMatchers("/api/conductor/**").hasRole("CONDUCTOR")
                         .requestMatchers("/api/pasajero/**").hasRole("PASAJERO")

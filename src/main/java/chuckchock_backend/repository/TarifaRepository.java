@@ -1,17 +1,19 @@
 package chuckchock_backend.repository;
 
 import chuckchock_backend.entity.zona.Tarifa;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.OffsetDateTime;
-import java.util.Optional;
-import java.util.UUID;
-
 @Repository
 public interface TarifaRepository extends JpaRepository<Tarifa, UUID> {
+
+    List<Tarifa> findByZonaIdOrderByVigenteDesdeDesc(UUID zonaId);
 
     Optional<Tarifa> findFirstByZonaIdAndVigenteHastaIsNullOrderByVigenteDesdeDesc(UUID zonaId);
 
