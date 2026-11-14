@@ -39,7 +39,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-
+        // Extract the JWT token from the Authorization header
         String token = authHeader.substring(7);
 
         try {
