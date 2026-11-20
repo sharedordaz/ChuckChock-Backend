@@ -1,6 +1,9 @@
 package chuckchock_backend.security;
 
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,11 +18,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -54,11 +52,41 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint((request, response, authException) ->
-                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized"))
+                                writeApiError(response, request.getRequestURI(),
+                                        HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized", "No autenticado"))
                         .accessDeniedHandler((request, response, accessDeniedException) ->
-                                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Forbidden")));
+                                writeApiError(response, request.getRequestURI(),
+                                        HttpServletResponse.SC_FORBIDDEN, "Forbidden", "No tienes permisos para realizar esta acción")));
 
         return http.build();
+    }
+
+    private void writeApiError(HttpServletResponse response, String path, int status,
+                               String error, String mensaje) throws IOException {
+        response.setStatus(status);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType("application/json");
+
+        String json = "{\"timestamp\":\"" + OffsetDateTime.now()
+                + "\",\"status\":" + status
+                + ",\"error\":\"" + jsonEscape(error)
+                + "\",\"mensaje\":\"" + jsonEscape(mensaje)
+                + "\",\"path\":\"" + jsonEscape(path) + "\"}";
+        response.getWriter().write(json);
+    }
+
+    private String jsonEscape(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\b", "\\b")
+                .replace("\f", "\\f")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t");
     }
 
     @Bean
