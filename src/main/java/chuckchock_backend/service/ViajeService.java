@@ -79,6 +79,8 @@ public class ViajeService {
         viaje.setStatus(ViajeStatus.REQUESTED);
         viaje.setCostoTotal(costo);
         viaje.setDistanciaKm(distanciaKm);
+        viaje.setComisionApp(precioService.calcularComision(costo));
+        viaje.setMontoConductor(precioService.calcularMontoConductor(costo));
         viaje.setSolicitadoAt(OffsetDateTime.now());
 
         Viaje guardado = viajeRepository.saveAndFlush(viaje);

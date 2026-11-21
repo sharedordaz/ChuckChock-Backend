@@ -1,5 +1,3 @@
-sql
-
 -- ============================================================
 -- V2__seed_admin.sql
 -- Datos mínimos para arrancar la aplicación (admin + zona base)
@@ -13,7 +11,7 @@ sql
 --    new BCryptPasswordEncoder().encode("TuPassword")
 INSERT INTO admins (id, email, password_hash, rol, activo)
 VALUES (
-    uuid_generate_v4(),
+    gen_random_uuid(),
     'admin@bashee.net',
     '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
     'superadmin',
